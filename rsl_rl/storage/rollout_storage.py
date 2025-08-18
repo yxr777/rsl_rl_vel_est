@@ -40,7 +40,7 @@ class RolloutStorage:
             self.observations = None
             self.estimator_observations = None
             self.next_observations = None
-            self.estimator_output = None
+            self.estimator_outputs = None
             self.critic_observations = None
             self.actions = None
             self.rewards = None
@@ -74,7 +74,7 @@ class RolloutStorage:
         else:
             self.privileged_observations = None
         self.rewards = torch.zeros(num_transitions_per_env, num_envs, 1, device=self.device)
-        self.estimator_outputs = torch.zeros(num_transitions_per_env, num_envs, [19], device=self.device)
+        self.estimator_outputs = torch.zeros(num_transitions_per_env, num_envs, 19, device=self.device)
         self.actions = torch.zeros(num_transitions_per_env, num_envs, *actions_shape, device=self.device)
         self.dones = torch.zeros(num_transitions_per_env, num_envs, 1, device=self.device).byte()
 
@@ -100,7 +100,7 @@ class RolloutStorage:
             raise AssertionError("Rollout buffer overflow")
         self.observations[self.step].copy_(transition.observations)
         self.estimator_observations[self.step].copy_(transition.estimator_observations)
-        self.estimator_outputs[self.step].copy_(transition.estimator_output)
+        self.estimator_outputs[self.step].copy_(transition.estimator_outputs)
         if self.privileged_observations is not None: self.privileged_observations[self.step].copy_(
             transition.critic_observations)
         self.actions[self.step].copy_(transition.actions)

@@ -151,8 +151,8 @@ class ActorCritic(nn.Module):
 
     def loss_fn(self, observations, next_observations, estimator_observations):
         estimator_output = self.encode(estimator_observations)
-        vel_loss = torch.F.mseLoss()(observations[:, :3], estimator_output[:, :3])
-        decode_loss = torch.F.mseLoss()(self.decoder(estimator_output[:, 3:]), next_observations[:, 3:])
+        vel_loss = torch.nn.MSELoss()(observations[:, :3], estimator_output[:, :3])
+        decode_loss =torch.nn.MSELoss()(self.decoder(estimator_output[:, 3:]), next_observations[:, 3:])
         return vel_loss + decode_loss
 
     def act(self, observations, **kwargs):
@@ -165,7 +165,9 @@ class ActorCritic(nn.Module):
     def get_actions_log_prob(self, actions):
         return self.distribution.log_prob(actions).sum(dim=-1)
 
-    def act_inference(self, observations):
+    def act_inference(self, observations, estimator_obs):
+        estimator_output = self.encode(estimator_obs)
+        observations = torch.cat((observations[:, 3:], estimator_output.detach()), dim=-1)
         actions_mean = self.actor(observations)
         return actions_mean
 

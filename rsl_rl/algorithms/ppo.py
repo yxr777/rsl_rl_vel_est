@@ -137,7 +137,7 @@ class PPO:
                 old_mu_batch, old_sigma_batch, hid_states_batch, masks_batch, estimate_obs_batch, next_obs_batch, estimator_outputs_batch in generator:
 
             self.actor_critic.act(obs_batch, masks=masks_batch, hidden_states=hid_states_batch[0],
-                                  estimator_output=estimate_obs_batch)
+                                  estimator_output=estimator_outputs_batch)
             actions_log_prob_batch = self.actor_critic.get_actions_log_prob(actions_batch)
             value_batch = self.actor_critic.evaluate(critic_obs_batch, masks=masks_batch,
                                                      hidden_states=hid_states_batch[1])
@@ -179,7 +179,7 @@ class PPO:
             else:
                 value_loss = (returns_batch - value_batch).pow(2).mean()
 
-            est_loss = self.actor_critic.loss_fn(obs_batch, next_obs_batch, estimator_outputs_batch) # TODO：查维度
+            est_loss = self.actor_critic.loss_fn(obs_batch, next_obs_batch, estimate_obs_batch) # TODO：查维度
 
             loss = surrogate_loss + self.value_loss_coef * value_loss - self.entropy_coef * entropy_batch.mean() + est_loss
 
